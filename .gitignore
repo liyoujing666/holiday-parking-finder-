@@ -1,0 +1,34 @@
+# Java / Maven
+backend/target/
+*.class
+*.log
+
+# Node / Vite
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/playwright-report/
+frontend/test-results/
+frontend/.env.local
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Local-only runtime / test data
+.dsh-acl-recovery/
+.local/
+mysql-runtime/
+runtime-logs/
+*.pid
+__pycache__/
+*.pyc
+deliverables/*.zip
+deliverables/*.bundle
+
+# Local environment overrides
+backend/.env
+.env

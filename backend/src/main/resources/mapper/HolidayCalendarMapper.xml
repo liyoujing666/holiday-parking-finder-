@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gusu.parking.mapper.HolidayCalendarMapper">
+
+    <sql id="calendarColumns">
+        id, calendar_date, holiday_name, day_type, description, created_at, updated_at
+    </sql>
+
+    <select id="findByDate" resultType="HolidayCalendar">
+        SELECT <include refid="calendarColumns"/> FROM holiday_calendar WHERE calendar_date = #{date}
+    </select>
+
+    <select id="findBetween" resultType="HolidayCalendar">
+        SELECT <include refid="calendarColumns"/> FROM holiday_calendar
+        WHERE calendar_date BETWEEN #{start} AND #{end}
+        ORDER BY calendar_date ASC
+    </select>
+
+    <select id="findNextHoliday" resultType="HolidayCalendar">
+        SELECT <include refid="calendarColumns"/> FROM holiday_calendar
+        WHERE day_type = 'HOLIDAY' AND calendar_date &gt;= #{from}
+        ORDER BY calendar_date ASC LIMIT 1
+    </select>
+
+    <insert id="upsert" parameterType="HolidayCalendar">
+        INSERT INTO holiday_calendar (calendar_date, holiday_name, day_type, description)
+        VALUES (#{calendarDate}, #{holidayName}, #{dayType}, #{description})
+        ON DUPLICATE KEY UPDATE
+            holiday_name = VALUES(holiday_name),
+            day_type = VALUES(day_type),
+            description = VALUES(description)
+    </insert>
+
+    <delete id="deleteBetween">
+        DELETE FROM holiday_calendar WHERE calendar_date BETWEEN #{start} AND #{end}
+    </delete>
+
+    <select id="findUpcomingRanges" resultType="com.gusu.parking.dto.HolidayRangeVO">
+        SELECT holiday_name AS holidayName,
+               MIN(calendar_date) AS startDate,
+               MAX(calendar_date) AS endDate,
+               COUNT(*) AS dayCount
+        FROM holiday_calendar
+        WHERE day_type = 'HOLIDAY' AND holiday_name &lt;&gt; ''
+        GROUP BY holiday_name
+        HAVING MAX(calendar_date) &gt;= #{today}
+        ORDER BY startDate ASC
+        LIMIT #{limit}
+    </select>
+</mapper>

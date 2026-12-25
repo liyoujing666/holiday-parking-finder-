@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gusu.parking.mapper.ParkingLotMapper">
+
+    <sql id="lotColumns">
+        id, code, name, district, address, longitude, latitude, total_spaces, free_spaces,
+        price_per_hour, daily_cap, open_hours, has_charging, has_accessible, has_guard,
+        operator, data_source, notice, status, created_at, updated_at
+    </sql>
+
+    <sql id="searchWhere">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (name LIKE CONCAT('%', #{keyword}, '%')
+                    OR code LIKE CONCAT('%', #{keyword}, '%')
+                    OR address LIKE CONCAT('%', #{keyword}, '%')
+                    OR operator LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="district != null and district != ''">
+                AND district = #{district}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="findById" resultType="ParkingLot">
+        SELECT <include refid="lotColumns"/> FROM parking_lot WHERE id = #{id}
+    </select>
+
+    <select id="findByCode" resultType="ParkingLot">
+        SELECT <include refid="lotColumns"/> FROM parking_lot WHERE code = #{code}
+    </select>
+
+    <select id="findAll" resultType="ParkingLot">
+        SELECT <include refid="lotColumns"/> FROM parking_lot ORDER BY id ASC
+    </select>
+
+    <select id="findOpen" resultType="ParkingLot">
+        SELECT <include refid="lotColumns"/> FROM parking_lot WHERE status = 'OPEN' ORDER BY id ASC
+    </select>
+
+    <select id="findDistricts" resultType="string">
+        SELECT DISTINCT district FROM parking_lot ORDER BY district ASC
+    </select>
+
+    <insert id="insert" parameterType="ParkingLot" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO parking_lot (code, name, district, address, longitude, latitude, total_spaces,
+            free_spaces, price_per_hour, daily_cap, open_hours, has_charging, has_accessible, has_guard,
+            operator, data_source, notice, status)
+        VALUES (#{code}, #{name}, #{district}, #{address}, #{longitude}, #{latitude}, #{totalSpaces},
+            #{freeSpaces}, #{pricePerHour}, #{dailyCap}, #{openHours}, #{hasCharging}, #{hasAccessible}, #{hasGuard},
+            #{operator}, #{dataSource}, #{notice}, #{status})
+    </insert>
+
+    <update id="update" parameterType="ParkingLot">
+        UPDATE parking_lot
+        SET code = #{code}, name = #{name}, district = #{district}, address = #{address},
+            longitude = #{longitude}, latitude = #{latitude}, total_spaces = #{totalSpaces},
+            free_spaces = #{freeSpaces}, price_per_hour = #{pricePerHour}, daily_cap = #{dailyCap},
+            open_hours = #{openHours}, has_charging = #{hasCharging}, has_accessible = #{hasAccessible},
+            has_guard = #{hasGuard}, operator = #{operator}, data_source = #{dataSource},
+            notice = #{notice}, status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM parking_lot WHERE id = #{id}
+    </delete>
+
+    <update id="updateFreeSpaces">
+        UPDATE parking_lot SET free_spaces = #{freeSpaces} WHERE id = #{id}
+    </update>
+
+    <select id="search" resultType="ParkingLot">
+        SELECT <include refid="lotColumns"/> FROM parking_lot
+        <include refid="searchWhere"/>
+        ORDER BY id ASC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countSearch" resultType="long">
+        SELECT COUNT(*) FROM parking_lot
+        <include refid="searchWhere"/>
+    </select>
+</mapper>

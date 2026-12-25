@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gusu.parking.mapper.OccupancyPatternMapper">
+
+    <sql id="patternColumns">
+        id, lot_id, day_type, hour_slot, occupancy_rate, sample_days, updated_at
+    </sql>
+
+    <select id="findByLotAndDayTypes" resultType="OccupancyPattern">
+        SELECT <include refid="patternColumns"/> FROM occupancy_pattern
+        WHERE lot_id = #{lotId}
+          AND day_type IN
+          <foreach collection="dayTypes" item="dt" open="(" separator="," close=")">#{dt}</foreach>
+        ORDER BY day_type, hour_slot
+    </select>
+
+    <select id="findByLotIdsAndDayTypes" resultType="OccupancyPattern">
+        SELECT <include refid="patternColumns"/> FROM occupancy_pattern
+        WHERE lot_id IN
+          <foreach collection="lotIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+          AND day_type IN
+          <foreach collection="dayTypes" item="dt" open="(" separator="," close=")">#{dt}</foreach>
+        ORDER BY lot_id, day_type, hour_slot
+    </select>
+
+    <insert id="insertBatch">
+        INSERT INTO occupancy_pattern (lot_id, day_type, hour_slot, occupancy_rate, sample_days)
+        VALUES
+        <foreach collection="list" item="p" separator=",">
+            (#{p.lotId}, #{p.dayType}, #{p.hourSlot}, #{p.occupancyRate}, #{p.sampleDays})
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+            occupancy_rate = VALUES(occupancy_rate),
+            sample_days = VALUES(sample_days)
+    </insert>
+</mapper>

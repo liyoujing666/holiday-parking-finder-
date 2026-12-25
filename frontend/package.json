@@ -1,0 +1,25 @@
+{
+  "name": "gusu-parking-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "姑苏泊位 · 苏州节假日智慧停车查询系统前端（Vue 3 + Vite）",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
+    "axios": "^1.22.0",
+    "echarts": "^6.1.0",
+    "element-plus": "^2.14.10",
+    "pinia": "^4.1.1",
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.6"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.2",
+    "vite": "^8.4.4"
+  }
+}

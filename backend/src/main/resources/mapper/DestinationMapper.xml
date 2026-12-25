@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gusu.parking.mapper.DestinationMapper">
+
+    <select id="findById" resultType="Destination">
+        SELECT id, name, district, address, longitude, latitude, category, aliases, description, sort_order, created_at
+        FROM destination WHERE id = #{id}
+    </select>
+
+    <select id="search" resultType="Destination">
+        SELECT id, name, district, address, longitude, latitude, category, aliases, description, sort_order, created_at
+        FROM destination
+        <where>
+            <if test="keyword != null and keyword != ''">
+                name LIKE CONCAT('%', #{keyword}, '%')
+                OR aliases LIKE CONCAT('%', #{keyword}, '%')
+                OR district LIKE CONCAT('%', #{keyword}, '%')
+                OR category LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+        </where>
+        ORDER BY sort_order ASC, id ASC
+    </select>
+</mapper>
